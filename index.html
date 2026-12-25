@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TrustCheck - check IPs, domains, URLs and hashes in one place...</title>
-<meta name="description" content="Paste an IP, domain, URL or file hash and see VirusTotal, AbuseIPDB, ThreatFox / URLhaus, IPQualityScore and AlienVault OTX results side by side.">
+<title>TrustCheck - check IPs, domains, URLs and hashes in one place</title>
+<meta name="description" content="Paste an IP, domain, URL or file hash and see VirusTotal, AbuseIPDB, IPinfo, ThreatFox / URLhaus, IPQualityScore and AlienVault OTX results side by side.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l11 4v9c0 7-5 12-11 15C10 27 5 22 5 15V6z' fill='%23C2410C'/%3E%3Cpath d='M11 16l4 4 7-8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -21,7 +21,7 @@
 <header class="bar">
   <button class="logo" id="home-btn" type="button" aria-label="TrustCheck home"><span class="mark" aria-hidden="true">&#10003;</span><span>Trust<b>Check</b></span></button>
   <div class="theme" role="group" aria-label="Colour theme">
-    <button type="button" data-t="system" aria-pressed="true" title="System (grey)" aria-label="System theme, grey"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+    <button type="button" data-t="system" aria-pressed="true" title="System (warm grey)" aria-label="System theme, warm grey"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
     <button type="button" data-t="light" aria-pressed="false" title="Light (white)" aria-label="Light theme, white"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     <button type="button" data-t="dark" aria-pressed="false" title="Dark (black)" aria-label="Dark theme, black"><svg viewBox="0 0 16 16"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg></button>
   </div>
@@ -62,9 +62,9 @@
         <div class="step"><div class="num">03</div><strong>Review</strong><p>Compare source results side by side.</p></div></div></section>
       <section class="panel"><h3>Built for quick triage</h3><p>One workspace for common threat-intelligence lookups.</p>
         <div class="tags"><span class="mini">IP addresses</span><span class="mini">Domains</span><span class="mini">URLs</span><span class="mini">File hashes</span></div>
-        <p>VirusTotal and AlienVault OTX: all types. AbuseIPDB: IPs. ThreatFox / URLhaus: IPs, domains, URLs, MD5/SHA256. IPQualityScore: IPs, domains, URLs.</p></section>
+        <p>VirusTotal and AlienVault OTX: all types. AbuseIPDB: IPs. IPinfo: IP location and network owner (context, not a verdict). ThreatFox / URLhaus: IPs, domains, URLs, MD5/SHA256. IPQualityScore: IPs, domains, URLs.</p></section>
     </div>
-    <div class="notice">TrustCheck is an independent analyst utility, not affiliated with the services it queries. A source's "not supported" result does not mean an indicator is clean. Avoid submitting confidential or personal data.</div>
+    <div class="notice">TrustCheck is an independent analyst utility, not affiliated with the services it queries. A source's "not supported" result does not mean an indicator is clean. Avoid submitting confidential or personal data. IP geolocation data by <a href="https://ipinfo.io" target="_blank" rel="noopener noreferrer">IPinfo.io</a>.</div>
    </div>
   </section>
 

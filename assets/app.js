@@ -4,12 +4,14 @@
   const SRC = [
     { id: 'vt', name: 'VirusTotal', types: ['IPv4', 'IPv6', 'Domain', 'URL', 'MD5', 'SHA1', 'SHA256'], what: 'IPs, domains, URLs, hashes', only: 'IPs, domains, URLs and hashes' },
     { id: 'abuseipdb', name: 'AbuseIPDB', types: ['IPv4', 'IPv6'], what: 'IPs only', only: 'IP addresses only' },
+    { id: 'ipinfo', name: 'IPinfo', types: ['IPv4', 'IPv6'], what: 'IP location and network owner', only: 'IP addresses only' },
     { id: 'abusech', name: 'ThreatFox / URLhaus', short: 'ThreatFox / URLhaus', types: ['IPv4', 'IPv6', 'Domain', 'URL', 'MD5', 'SHA256'], what: 'IPs, domains, URLs, MD5/SHA256 hashes', only: 'IPs, domains, URLs and MD5/SHA256 hashes' },
     { id: 'ipqs', name: 'IPQualityScore', types: ['IPv4', 'IPv6', 'Domain', 'URL'], what: 'IPs, domains, URLs', only: 'IPs, domains and URLs' },
     { id: 'otx', name: 'AlienVault OTX', types: ['IPv4', 'IPv6', 'Domain', 'URL', 'MD5', 'SHA1', 'SHA256'], what: 'IPs, domains, URLs, hashes', only: 'IPs, domains, URLs and hashes' },
   ];
   const TYPE_GROUPS = [['IP', 'IP addresses'], ['Domain', 'Domains'], ['URL', 'URLs'], ['Hash', 'File hashes']];
-  const RANK = { high: 3, medium: 2, low: 1, unknown: 0 }, LABEL = { high: 'High', medium: 'Medium', low: 'Low', unknown: 'Unknown' };
+  const RANK = { high: 3, medium: 2, low: 1, unknown: 0 }, LABEL = { high: 'High', medium: 'Medium', low: 'Low', unknown: 'Unknown', info: 'Info' };
+  document.documentElement.style.setProperty('--n', SRC.length);
 
   // ---- editable text for the footer pages (edit before you go live) ----
   const PAGES = {
@@ -61,7 +63,8 @@
     el.textContent = parts.length ? 'Found ' + parts.join(', ') + (hidden ? ' (' + hidden + ' hidden by your type filter)' : '') + (r.duplicates ? ' - ' + r.duplicates + ' duplicate' + (r.duplicates > 1 ? 's' : '') + ' removed' : '') : 'No indicators found yet.';
   }
   $('#input').addEventListener('input', updateFound); typeOpts.addEventListener('change', updateFound); $('#o-priv').addEventListener('change', updateFound);
-  $('#home-btn').addEventListener('click', () => show('home'));
+  function resetHome() { state = null; openKeys = new Set(); filter = 'all'; $('#input').value = ''; $('#msg').classList.remove('on'); updateFound(); show('home'); }
+  $('#home-btn').addEventListener('click', () => { resetHome(); $('#input').focus(); });
 
   // ---- backend info ----
   fetch('api/check', { cache: 'no-store' }).then(r => r.json()).then(j => { info = j; paintModes(); }).catch(() => { info = null; paintModes(); });
@@ -81,10 +84,11 @@
   function localDemo(src, ind) {
     let x = 0; for (const c of src + '|' + ind.value.toLowerCase()) x = (x * 31 + c.charCodeAt(0)) >>> 0;
     const b = x % 10, tier = b < 3 ? 'high' : b < 5 ? 'medium' : 'low', n = tier === 'high' ? 7 : tier === 'medium' ? 2 : 0;
+    if (src === 'ipinfo') return { status: 'ok', demo: true, verdict: 'info', metric: 'US', metricLabel: 'country', rows: [['Sample', 'Preview data']], summary: 'Sample data', links: [['IPinfo', 'https://ipinfo.io/']] };
     const m = src === 'vt' ? (tier === 'high' ? 14 : n ? 3 : 0) + '/72' : src === 'abuseipdb' ? (tier === 'high' ? 87 : tier === 'medium' ? 40 : 0) + '%' : String(tier === 'high' ? 90 : tier === 'medium' ? 65 : 3);
     return { status: 'ok', demo: true, verdict: tier, metric: m, metricLabel: 'sample', rows: [['Sample', 'Preview data']], summary: m + ' (sample)', links: [[(SRC.find(s => s.id === src) || {}).name, srcHome(src)]] };
   }
-  const srcHome = s => ({ vt: 'https://www.virustotal.com/', abuseipdb: 'https://www.abuseipdb.com/', abusech: 'https://threatfox.abuse.ch/', ipqs: 'https://www.ipqualityscore.com/', otx: 'https://otx.alienvault.com/' })[s];
+  const srcHome = s => ({ vt: 'https://www.virustotal.com/', abuseipdb: 'https://www.abuseipdb.com/', ipinfo: 'https://ipinfo.io/', abusech: 'https://threatfox.abuse.ch/', ipqs: 'https://www.ipqualityscore.com/', otx: 'https://otx.alienvault.com/' })[s];
 
   // ---- run a search ----
   $('#form').addEventListener('submit', e => { e.preventDefault(); start(); });
@@ -136,7 +140,7 @@
   // ---- derived values ----
   function overall(row) {
     let best = -1, v = 'unknown';
-    for (const s of SRC) { const p = row.per[s.id]; if (p && p.st === 'done' && RANK[p.res.verdict] > best) { best = RANK[p.res.verdict]; v = p.res.verdict; } }
+    for (const s of SRC) { const p = row.per[s.id]; if (p && p.st === 'done' && p.res.verdict !== 'info' && RANK[p.res.verdict] > best) { best = RANK[p.res.verdict]; v = p.res.verdict; } }
     return v;
   }
   const settled = row => Object.values(row.per).every(p => p.st === 'done' || p.st === 'na' || p.st === 'error');
@@ -146,6 +150,7 @@
     if (p.st === 'run') return h('span', { class: 'chip wait' }, h('span', { class: 'spin' }), 'Checking');
     if (p.st === 'na') return h('span', { class: 'chip na', title: s.name + ' checks ' + s.only }, 'Not supported');
     if (p.st === 'error') return h('span', { class: 'chip error', title: p.res && p.res.message }, 'Error');
+    if (p.res.verdict === 'info') return h('span', { class: 'chip info', title: p.res.summary }, p.res.metric && p.res.metric !== '-' ? p.res.metric : 'Info');
     return h('span', { class: 'chip ' + p.res.verdict }, LABEL[p.res.verdict] + (p.res.metric && p.res.metric !== '-' ? ' ' + p.res.metric : ''));
   }
 
@@ -192,7 +197,7 @@
   }
   function panel(row) {
     const o = overall(row), newTab = $('#o-tab').checked, p = h('div', { class: 'panel' });
-    const sel = SRC.filter(s => row.per[s.id] && row.per[s.id].st === 'done');
+    const sel = SRC.filter(s => row.per[s.id] && row.per[s.id].st === 'done' && row.per[s.id].res.verdict !== 'info');
     const flagged = sel.filter(s => row.per[s.id].res.verdict === 'high' || row.per[s.id].res.verdict === 'medium').length;
     p.append(h('div', { class: 'sum' }, h('span', {}, h('span', { class: 'chip ' + o }, LABEL[o]), ' ', sel.length ? 'Flagged by ' + flagged + ' of ' + sel.length + ' source' + (sel.length > 1 ? 's' : '') + ' that checked it' : (settled(row) ? 'No source returned a result' : 'Waiting for results...')),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => { copy(closure(row)); } }, 'Copy closure comment')));
@@ -238,7 +243,7 @@
     for (const r of state.rows) lines.push([r.ind.value, r.ind.type, LABEL[overall(r)], ...SRC.map(s => { const p = r.per[s.id]; return !p ? 'not selected' : p.st === 'done' ? LABEL[p.res.verdict] : p.st === 'na' ? 'not supported' : p.st; }), ...SRC.map(s => { const p = r.per[s.id]; return p && p.st === 'done' ? p.res.summary : ''; })].map(q).join(','));
     const a = h('a', { href: URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })), download: 'trustcheck-results.csv' }); document.body.append(a); a.click(); a.remove();
   });
-  $('#r-new').addEventListener('click', () => { $('#input').value = ''; $('#msg').classList.remove('on'); updateFound(); show('home'); $('#input').focus(); });
+  $('#r-new').addEventListener('click', () => { resetHome(); $('#input').focus(); });
   $('#c-view').addEventListener('click', () => { show('res'); render(); });
 
   // ---- footer pages ----

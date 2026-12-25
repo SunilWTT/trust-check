@@ -4,11 +4,12 @@ import os, re, json, time, zlib, base64, hashlib, ipaddress, urllib.request, url
 SUPPORT = {
     'vt': ['IPv4', 'IPv6', 'Domain', 'URL', 'MD5', 'SHA1', 'SHA256'],
     'abuseipdb': ['IPv4', 'IPv6'],
+    'ipinfo': ['IPv4', 'IPv6'],
     'abusech': ['IPv4', 'IPv6', 'Domain', 'URL', 'MD5', 'SHA256'],   # ThreatFox + URLhaus
     'ipqs': ['IPv4', 'IPv6', 'Domain', 'URL'],
     'otx': ['IPv4', 'IPv6', 'Domain', 'URL', 'MD5', 'SHA1', 'SHA256'],
 }
-ENV_KEYS = {'vt': 'VT_API_KEY', 'abuseipdb': 'ABUSEIPDB_API_KEY', 'abusech': 'ABUSECH_AUTH_KEY', 'ipqs': 'IPQS_API_KEY', 'otx': 'OTX_API_KEY'}
+ENV_KEYS = {'vt': 'VT_API_KEY', 'abuseipdb': 'ABUSEIPDB_API_KEY', 'ipinfo': 'IPINFO_API_KEY', 'abusech': 'ABUSECH_AUTH_KEY', 'ipqs': 'IPQS_API_KEY', 'otx': 'OTX_API_KEY'}
 
 def _int(x, d=0):
     try: return int(x)
@@ -41,6 +42,7 @@ def links(src, t, v):
         if t == 'URL': return [['VirusTotal', 'https://www.virustotal.com/gui/url/' + hashlib.sha256(v.encode()).hexdigest()]]
         return [['VirusTotal', f'https://www.virustotal.com/gui/file/{e}']]
     if src == 'abuseipdb': return [['AbuseIPDB', f'https://www.abuseipdb.com/check/{e}']]
+    if src == 'ipinfo': return [['IPinfo', 'https://ipinfo.io/' + urllib.parse.quote(v, safe=':')]]
     if src == 'abusech':
         tf = 'https://threatfox.abuse.ch/browse.php?search=' + urllib.parse.quote((t.lower() + ':' if hh else 'ioc:') + v, safe='')
         uh = f'https://urlhaus.abuse.ch/host/{e}/' if (ip or t == 'Domain') else 'https://urlhaus.abuse.ch/browse.php?search=' + e
@@ -82,6 +84,14 @@ def map_abuse(j):
     rows = [row('Total reports', n), row('Distinct reporters', d.get('numDistinctUsers', 0)), row('Last reported', last), row('ISP', d.get('isp')),
             row('Usage type', d.get('usageType')), row('Country', d.get('countryCode')), row('Allowlisted', 'Yes' if d.get('isWhitelisted') else 'No')]
     return result(verdict, f'{score}%', 'abuse confidence', rows, f'Abuse confidence {score}% from {n} reports')
+
+def map_ipinfo(j):
+    if j.get('bogon'):
+        return {'status': 'ok', 'verdict': 'info', 'metric': '-', 'metricLabel': 'private / reserved', 'rows': [row('Result', 'Private or reserved address (not on the public internet)')], 'summary': 'Private or reserved address'}
+    cc = j.get('country_code') or '-'
+    rows = [row('Country', ((j.get('country') or '') + (f' ({cc})' if j.get('country_code') else '')).strip()), row('Continent', j.get('continent')),
+            row('Network owner', j.get('as_name')), row('ASN', j.get('asn')), row('Domain', j.get('as_domain'))]
+    return result('info', cc, 'country', rows, f"{j.get('as_name') or 'Unknown network'} ({j.get('asn') or 'no ASN'}), {j.get('country') or cc}")
 
 def map_abusech(t, tf, uh):
     rows, hit, rank = [], 0, 0
@@ -155,6 +165,9 @@ def demo(src, t, v):
     elif src == 'abuseipdb':
         s = 87 if hi else 40 if md else 0
         r = result(tier, f'{s}%', 'abuse confidence', [row('Total reports', 120 + seed % 300 if s else 0), row('Last reported', '2 days ago (sample)' if s else 'Never')], f'Abuse confidence {s}%')
+    elif src == 'ipinfo':
+        cc = ['US', 'DE', 'NL', 'SG', 'IN', 'BR'][seed % 6]
+        r = result('info', cc, 'country', [row('Country', cc + ' (sample)'), row('Network owner', 'Sample Networks Ltd'), row('ASN', 'AS' + str(10000 + seed % 50000))], f'Sample Networks Ltd, {cc} (sample)')
     elif src == 'abusech':
         n = 2 if hi else 1 if md else 0
         r = result(tier, str(n), 'listing' if n == 1 else 'listings', [row('ThreatFox matches', n or 'None'), row('URLhaus', 'Listed (sample)' if n else 'Not listed')], f'Listed {n} time(s) (sample)' if n else 'Not listed (sample)')
@@ -222,6 +235,13 @@ def process(method, raw, client_ip):
         j = jparse(body)
         if code != 200 or j is None: return fail('AbuseIPDB lookup failed' + why(code, err))
         r = map_abuse(j)
+    elif src == 'ipinfo':
+        code, body, err = http_call('GET', f'https://api.ipinfo.io/lite/{q(v)}?token={q(key)}', {'Accept': 'application/json'})
+        if code in (401, 403): return fail('IPinfo rejected the API token')
+        if code == 429: return fail('IPinfo rate limit reached')
+        j = jparse(body)
+        if code != 200 or j is None: return fail('IPinfo lookup failed' + why(code, err))
+        r = map_ipinfo(j)
     elif src == 'abusech':
         hd = {'Auth-Key': key, 'Accept': 'application/json'}
         tfb = {'query': 'search_hash', 'hash': v.lower()} if hsh else {'query': 'search_ioc', 'search_term': v, 'exact_match': not ip}

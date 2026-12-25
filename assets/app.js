@@ -49,7 +49,7 @@
   const pills = $('#src-pills'), typeOpts = $('#type-opts');
   for (const s of SRC) pills.append(h('label', { class: 'pill', title: 'Checks ' + s.what }, h('input', { type: 'checkbox', id: 'src-' + s.id, checked: true }), s.name, h('small', { id: 'mode-' + s.id }, '')));
   for (const [g, l] of TYPE_GROUPS) typeOpts.append(h('label', {}, h('input', { type: 'checkbox', 'data-g': g, checked: true }), l));
-  $('#opts-btn').addEventListener('click', e => { const o = $('#opts'); const on = o.classList.toggle('on'); e.target.setAttribute('aria-expanded', String(on)); });
+  $('#opts-btn').addEventListener('click', e => { const o = $('#opts'); const on = o.classList.toggle('on'); e.target.setAttribute('aria-expanded', String(on)); e.target.innerHTML = on ? 'Advanced options &uarr;' : 'Advanced options &darr;'; });
   const getTypes = () => Object.fromEntries([...typeOpts.querySelectorAll('input')].map(i => [i.dataset.g, i.checked]));
   const getOpts = () => ({ types: getTypes(), skipPrivate: $('#o-priv').checked });
   function updateFound() {
@@ -69,12 +69,12 @@
     let anyDemo = false;
     for (const s of SRC) {
       const live = info && info.sources && info.sources[s.id] && info.sources[s.id].live; const el = $('#mode-' + s.id);
-      el.textContent = live ? 'live' : 'demo'; if (!live) anyDemo = true;
+      el.textContent = live ? 'live' : 'demo'; el.parentNode.title = 'Checks ' + s.what + ' (' + (live ? 'live' : 'demo: sample data') + ')'; if (!live) anyDemo = true;
     }
     const n = $('#demo-note');
     n.hidden = !anyDemo;
     if (anyDemo) { n.textContent = ''; n.append(h('b', {}, 'DEMO'), info ? ' Some sources have no API key yet, so they show sample data.' : ' The lookup service is not reachable, so results are sample data.'); }
-    if (info && info.max) $('#input').placeholder = $('#input').placeholder.replace(/Up to \d+/, 'Up to ' + info.max);
+    if (info && info.max) $('#max-hint').textContent = 'Up to ' + info.max + ' per search';
   }
 
   // ---- demo fallback when PHP is unreachable (static preview only) ----
@@ -100,7 +100,7 @@
     for (const row of run.rows) for (const s of srcs) {
       if (s.types.includes(row.ind.type)) { row.per[s.id] = { st: 'wait' }; run.total++; } else row.per[s.id] = { st: 'na' };
     }
-    state = run; openKeys = new Set(run.rows.length ? [run.rows[0].key] : []); filter = 'all';
+    state = run; openKeys = new Set(); filter = 'all';
     $('#c-n').textContent = run.rows.length + ' indicator' + (run.rows.length > 1 ? 's' : '');
     show('check'); renderAll(); runQueues(run);
   }
@@ -238,7 +238,7 @@
     for (const r of state.rows) lines.push([r.ind.value, r.ind.type, LABEL[overall(r)], ...SRC.map(s => { const p = r.per[s.id]; return !p ? 'not selected' : p.st === 'done' ? LABEL[p.res.verdict] : p.st === 'na' ? 'not supported' : p.st; }), ...SRC.map(s => { const p = r.per[s.id]; return p && p.st === 'done' ? p.res.summary : ''; })].map(q).join(','));
     const a = h('a', { href: URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })), download: 'trustcheck-results.csv' }); document.body.append(a); a.click(); a.remove();
   });
-  $('#r-new').addEventListener('click', () => { show('home'); $('#input').focus(); });
+  $('#r-new').addEventListener('click', () => { $('#input').value = ''; $('#msg').classList.remove('on'); updateFound(); show('home'); $('#input').focus(); });
   $('#c-view').addEventListener('click', () => { show('res'); render(); });
 
   // ---- footer pages ----

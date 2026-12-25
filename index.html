@@ -6,7 +6,7 @@
 <title>TrustCheck - check IPs, domains, URLs and hashes in one place</title>
 <meta name="description" content="Paste an IP, domain, URL or file hash and see VirusTotal, AbuseIPDB, ThreatFox / URLhaus, IPQualityScore and AlienVault OTX results side by side.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l11 4v9c0 7-5 12-11 15C10 27 5 22 5 15V6z' fill='%23C2410C'/%3E%3Cpath d='M11 16l4 4 7-8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>try{var t=localStorage.getItem('tc-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
@@ -19,52 +19,53 @@
 </defs></svg>
 
 <header class="bar">
-  <button class="logo" id="home-btn" type="button" aria-label="TrustCheck home"><svg><use href="#i-logo"/></svg><span>Trust<b>Check</b></span></button>
+  <button class="logo" id="home-btn" type="button" aria-label="TrustCheck home"><span class="mark" aria-hidden="true">&#10003;</span><span>Trust<b>Check</b></span></button>
   <div class="theme" role="group" aria-label="Colour theme">
-    <button type="button" data-t="system" aria-pressed="true" title="System" aria-label="System theme"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M6 14h4M8 11v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-    <button type="button" data-t="light" aria-pressed="false" title="Light" aria-label="Light theme"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-    <button type="button" data-t="dark" aria-pressed="false" title="Dark" aria-label="Dark theme"><svg viewBox="0 0 16 16"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg></button>
+    <button type="button" data-t="system" aria-pressed="true" title="System (grey)" aria-label="System theme, grey"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+    <button type="button" data-t="light" aria-pressed="false" title="Light (white)" aria-label="Light theme, white"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button type="button" data-t="dark" aria-pressed="false" title="Dark (black)" aria-label="Dark theme, black"><svg viewBox="0 0 16 16"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg></button>
   </div>
 </header>
 
 <main>
   <!-- HOME -->
   <section class="view on" id="v-home">
-    <div class="hero">
-      <div class="big"><svg><use href="#i-logo"/></svg><span>Trust<span style="color:var(--accent)">Check</span></span></div>
-      <p>Paste an IP address, domain, URL or file hash, or a whole alert. See VirusTotal, AbuseIPDB, ThreatFox / URLhaus, IPQualityScore and AlienVault OTX side by side.</p>
-    </div>
-    <form class="box" id="form" autocomplete="off">
-      <label for="input" class="sr" style="position:absolute;left:-9999px">Indicators to check</label>
-      <textarea id="input" spellcheck="false" placeholder="Paste an IP address, domain, URL or file hash, or a whole alert. Up to 30 indicators at once."></textarea>
-      <div class="tools">
-        <div class="pills" id="src-pills"></div>
-        <button class="btn" type="submit" id="go">Search</button>
+   <div class="home">
+    <div class="eyebrow">Threat intelligence, in one place</div>
+    <h1>Know what you're looking at.</h1>
+    <p class="intro">Check an IP, domain, URL or file hash across trusted security sources, all in one view.</p>
+    <form class="workspace" id="form" autocomplete="off">
+      <div class="labelrow"><label for="input">Indicators to investigate</label><span class="hint" id="max-hint">Up to 30 per search</span></div>
+      <textarea id="input" spellcheck="false" placeholder="Paste an IP, domain, URL, hash or alert text...&#10;Example: 8.8.8.8"></textarea>
+      <div class="actions">
+        <div class="pills" id="src-pills" role="group" aria-label="Sources to check"></div>
+        <button class="btn" type="submit" id="go">Analyse indicators &nbsp;&rarr;</button>
+      </div>
+      <div class="footrow"><span>Private/internal IPs are skipped by default.</span><button class="linkbtn" type="button" id="opts-btn" aria-expanded="false" aria-controls="opts">Advanced options &darr;</button></div>
+      <div class="opts" id="opts">
+        <h3>Indicator types to check</h3>
+        <div class="row" id="type-opts"></div>
+        <h3>Options</h3>
+        <div class="row">
+          <label><input type="checkbox" id="o-priv" checked> Skip private and internal IPs</label>
+          <label><input type="checkbox" id="o-tab" checked> Open source links in a new tab</label>
+        </div>
       </div>
     </form>
     <div class="found" id="found" aria-live="polite"></div>
     <div class="msg" id="msg" role="alert"></div>
-    <div style="text-align:center;margin-top:4px"><button class="opts-link" type="button" id="opts-btn" aria-expanded="false" aria-controls="opts">More options</button></div>
-    <div class="opts" id="opts">
-      <h3>Indicator types to check</h3>
-      <div class="row" id="type-opts"></div>
-      <h3>Options</h3>
-      <div class="row">
-        <label><input type="checkbox" id="o-priv" checked> Skip private and internal IPs</label>
-        <label><input type="checkbox" id="o-tab" checked> Open source links in a new tab</label>
-      </div>
-    </div>
     <div class="demo" id="demo-note" hidden></div>
-
-    <section class="about" id="about">
-      <h2>About TrustCheck</h2>
-      <div class="cols">
-        <div><h3>What it is</h3><p>TrustCheck is a quick lookup tool for security analysts. Paste raw text from an alert, ticket or log, and it finds the IPs, domains, URLs and file hashes in it and checks each one on up to five well-known services at once.</p></div>
-        <div><h3>How it works</h3><ol><li>Paste your text and choose the sources.</li><li>TrustCheck extracts and de-duplicates the indicators.</li><li>Each source is checked. Results appear side by side, with the source named and a link to its own page.</li></ol></div>
-        <div><h3>Good to know</h3><ul><li>VirusTotal and AlienVault OTX check IPs, domains, URLs and hashes.</li><li>AbuseIPDB checks IPs only.</li><li>ThreatFox / URLhaus checks IPs, domains, URLs and MD5/SHA256 hashes.</li><li>IPQualityScore checks IPs, domains and URLs.</li><li>"Not supported" is not the same as clean.</li><li>Up to 30 indicators per search. Private IPs are skipped.</li></ul></div>
-      </div>
-      <div class="fine"><span>TrustCheck is independent and not affiliated with any of these services. Please don't submit personal or confidential data.</span><span><a href="#" data-page="privacy">Privacy</a><a href="#" data-page="terms">Terms</a><a href="#" data-page="contact">Contact</a></span></div>
-    </section>
+    <div class="lower">
+      <section class="panel"><h3>From alert to insight</h3><div class="steps">
+        <div class="step"><div class="num">01</div><strong>Paste</strong><p>Add an indicator or paste the full alert.</p></div>
+        <div class="step"><div class="num">02</div><strong>Analyse</strong><p>We extract and check unique indicators.</p></div>
+        <div class="step"><div class="num">03</div><strong>Review</strong><p>Compare source results side by side.</p></div></div></section>
+      <section class="panel"><h3>Built for quick triage</h3><p>One workspace for common threat-intelligence lookups.</p>
+        <div class="tags"><span class="mini">IP addresses</span><span class="mini">Domains</span><span class="mini">URLs</span><span class="mini">File hashes</span></div>
+        <p>VirusTotal and AlienVault OTX: all types. AbuseIPDB: IPs. ThreatFox / URLhaus: IPs, domains, URLs, MD5/SHA256. IPQualityScore: IPs, domains, URLs.</p></section>
+    </div>
+    <div class="notice">TrustCheck is an independent analyst utility, not affiliated with the services it queries. A source's "not supported" result does not mean an indicator is clean. Avoid submitting confidential or personal data.</div>
+   </div>
   </section>
 
   <!-- CHECKING -->
@@ -89,6 +90,7 @@
   <section class="view" id="v-page"><div class="head"><h2 id="p-t"></h2><button class="btn ghost" type="button" id="p-back">Back</button></div><div class="tbl" style="padding:22px 24px"><div id="p-b" style="max-width:720px"></div></div></section>
 </main>
 
+<footer class="foot"><span>&copy; TrustCheck &middot; Independent security utility</span><span><a href="#" data-page="privacy">Privacy</a><a href="#" data-page="terms">Terms</a><a href="#" data-page="contact">Contact</a></span></footer>
 <div class="toast" id="toast" role="status"></div>
 <script src="assets/extract.js"></script>
 <script src="assets/app.js"></script>

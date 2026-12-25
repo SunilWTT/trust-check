@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, 'api'))
 env = os.path.join(ROOT, '.env')
 if os.path.isfile(env):
-    for line in open(env, encoding='utf-8'):
+    for line in open(env, encoding='utf-8-sig'):
         line = line.strip()
         if line and not line.startswith('#') and '=' in line:
             k, v = line.split('=', 1); os.environ.setdefault(k.strip(), v.strip().strip('"\''))

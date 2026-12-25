@@ -1,4 +1,4 @@
-# TrustCheck (GitHub + Vercel, Python backend)
+# TrustCheck - Version Online (GitHub + Vercel, Python backend)
 
 Static page (index.html + assets) and one Python function (`api/check.py`). Your API keys live only in Vercel's Environment Variables, never in GitHub or the browser.
 
@@ -7,6 +7,17 @@ Static page (index.html + assets) and one Python function (`api/check.py`). Your
 2. Optional: copy `.env.example` to `.env` and paste any keys you have. (`.env` is git-ignored.) With no keys, sources show DEMO data.
 3. Open the terminal in VS Code (Ctrl+`) and run:  `python dev_server.py`
 4. Open http://127.0.0.1:8000
+
+## Quick update of an existing repo (Mac terminal)
+```
+cd ~/"Downloads/Personal projects/trust-check"
+unzip -o ~/Downloads/TrustCheck-Version-Online.zip -d /tmp/tc
+cp -R /tmp/tc/TrustCheck-Online/. .
+git add -A
+git reset .DS_Store
+git commit -m "TrustCheck update"
+git push
+```
 
 ## Put it on GitHub (your existing repo)
 1. In VS Code: Ctrl+Shift+P > Git: Clone > your repo. (Or open the folder you already cloned.)

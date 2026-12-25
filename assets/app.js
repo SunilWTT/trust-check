@@ -16,8 +16,8 @@
   // ---- editable text for the footer pages (edit before you go live) ----
   const PAGES = {
     privacy: ['Privacy', ['Indicators you submit are sent to the selected services (VirusTotal, AbuseIPDB, ThreatFox / URLhaus, IPQualityScore, AlienVault OTX) so they can be checked, and recent results may be cached on this server for up to an hour to save lookups.', 'Please do not submit personal or confidential data. We do not require an account.']],
-    terms: ['Terms', ['TrustCheck is provided as is, with no warranty. Results come from third-party services and may be incomplete or wrong. Always verify before acting on them.', 'TrustCheck is independent and not affiliated with any of the services it queries.'],
-    contact: ['Contact', ['Questions or feedback?, 'sunil.bobby5@gmail.com']],
+    terms: ['Terms', ['TrustCheck is provided as is, with no warranty. Results come from third-party services and may be incomplete or wrong. Always verify before acting on them.', 'TrustCheck is independent and not affiliated with any of the services it queries.']],
+    contact: ['Contact', ['Questions or feedback?', 'sunil.bobby5@gmail.com']],
   };
 
   let info = null, state = null, openKeys = new Set(), filter = 'all', showing = 'home';
